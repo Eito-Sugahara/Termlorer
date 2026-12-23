@@ -6,8 +6,12 @@
 #include <iostream>
 #include <string>
 
-const char* footer_text[] = {
+std::string footer_text[] = {
     "←: Parent directory  →: Into this directory  Esc: Cancel moving  Q: Enter cd"
+};
+
+int footer_text_size[] = {
+    76
 };
 
 int main() {
@@ -41,7 +45,12 @@ int main() {
             tb_set_cell(x, 0, ' ', TB_DEFAULT | TB_REVERSE, TB_DEFAULT);
 
         // Footer
-        
+        int footer_size = footer_text_size[0];
+        for (int x = 0; x < (width - footer_size) / 2; x++)
+            tb_set_cell(x, height - 1, ' ', TB_DEFAULT | TB_REVERSE, TB_DEFAULT);
+        tb_print((width - footer_size) / 2, height - 1, TB_DEFAULT | TB_REVERSE, TB_DEFAULT, footer_text[0].c_str());
+        for (int x = (width - footer_size) / 2 + footer_size; x < width; x++)
+            tb_set_cell(x, height - 1, ' ', TB_DEFAULT | TB_REVERSE, TB_DEFAULT);
 
         // present
         tb_present();
