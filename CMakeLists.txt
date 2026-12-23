@@ -9,23 +9,20 @@ include(FetchContent)
 
 #ftxui
 FetchContent_Declare(
-    ftxui
-    GIT_REPISITORY https://github.com/ArthurSonzogni/FTXUI.git
-    GIT_TAG v7.0.3
+    termbox2
+    GIT_REPISITORY https://github.com/termbox/termbox2.git
+    GIT_TAG v2.7.0
 )
 
-set(FTXUI_BUILD_EXAMPLES OFF CACHE INTERNAL "")
-set(FTXUI_BUILD_TESTS    OFF CACHE INTERNAL "")
-set(FTXUI_BUILD_DOCS     OFF CACHE INTERNAL "")
+FetchContent_MakeAvailable(termbox2)
 
-FetchContent_MakeAvailable(ftxui)
+add_library(termbox2 INTERFAC)
+target_include_directories(termbox2 INTERFACE ${termbox2_SOURCE_DIR})
+target_compile_definitions(termbox2 INTERFACE _DEFAULT_SOURCE _XOPEN_SOURCE)
+
 
 add_executable(tex
     src/main.cpp
 )
 
-target_link_libraries(tex PRIVATE
-    ftxui::component
-    ftxui::dom
-    ftxui::screen
-)
+target_link_libraries(tex PRIVATE termbox2)
