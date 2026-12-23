@@ -1,28 +1,41 @@
-cmake_minimum_required(VERSION 3.21)
-project(tex)
+cmake_minimum_required(VERSION 3.20)
+project(tex LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
+include(GNUInstallDirs)
 
-#ftxui
+# termbox2 (header only)
 FetchContent_Declare(
     termbox2
-    GIT_REPISITORY https://github.com/termbox/termbox2.git
+    GIT_REPOSITORY https://github.com/termbox/termbox2.git
     GIT_TAG v2.7.0
 )
-
 FetchContent_MakeAvailable(termbox2)
 
-add_library(termbox2 INTERFAC)
-target_include_directories(termbox2 INTERFACE ${termbox2_SOURCE_DIR})
-target_compile_definitions(termbox2 INTERFACE _DEFAULT_SOURCE _XOPEN_SOURCE)
-
+# 上流が termbox2 ターゲットを定義しても衝突しない名前にする
+add_library(tex_termbox2 INTERFACE)
+target_include_directories(tex_termbox2 INTERFACE ${termbox2_SOURCE_DIR})
+target_compile_definitions(tex_termbox2 INTERFACE _DEFAULT_SOURCE _XOPEN_SOURCE=700)
 
 add_executable(tex
     src/main.cpp
 )
+target_link_libraries(tex PRIVATE tex_termbox2)
 
-target_link_libraries(tex PRIVATE termbox2)
+install(TARGETS tex RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# Register sfm function in .bashrc
+install(CODE "set(TEX_BINDIR \"${CMAKE_INSTALL_BINDIR}\")")
+install(SCRIPT "${PROJECT_SOURCE_DIR}/cmake/install_bashrc.cmake")
+
+# Uninstall target
+add_custom_target(uninstall
+    COMMAND ${CMAKE_COMMAND}
+        -DPROJECT_BINARY_DIR=${PROJECT_BINARY_DIR}
+        -P ${PROJECT_SOURCE_DIR}/cmake/uninstall.cmake
+    VERBATIM
+)
