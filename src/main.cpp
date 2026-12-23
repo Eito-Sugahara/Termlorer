@@ -8,28 +8,34 @@ int main() {
         return 1;
     }
 
-    tb_clear();
+    bool running = false;
 
-    tb_printf(
-        2, 2,
-        TB_WHITE,
-        TB_DEFAULT,
-        "Hello, termbox2!"
-    );
+    while (running) {
+        /*
+         * Drawing
+        */
 
-    tb_printf(
-        2, 3,
-        TB_GREEN,
-        TB_DEFAULT,
-        "Width: %d, Height: %d",
-        tb_width(),
-        tb_height()
-    );
+        // Clear
+        tb_clear();
 
-    tb_present();
+        // present
+        tb_present();
 
-    struct tb_event event;
-    tb_poll_event(&event);
+        /*
+         * Event
+        */
+        struct tb_event event;
+        tb_poll_event(&event);
+
+        /*
+         * Keyboard Input
+        */
+        if (event.type == TB_EVENT_KEY) {
+            if (event.key == TB_KEY_ESC) {
+                running = false;
+            }
+        }
+    }
 
     tb_shutdown();
 
