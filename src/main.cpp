@@ -184,7 +184,7 @@ int main() {
             }
             if (event.key == TB_KEY_ARROW_RIGHT) {
                 if (selected_index < ls_folders.size()) {
-                    current_path = current_path.string() + "/" + ls_folders[selected_index];
+                    current_path /= ls_folders[selected_index];
                     selected_index = 0;
                     getFoldersAndFiles(current_path, ls_folders, ls_files);
                 }
