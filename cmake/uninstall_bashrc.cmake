@@ -1,6 +1,6 @@
 set(BASHRC "$ENV{HOME}/.bashrc")
-set(BEGIN_MARKER "# >>> TEX BEGIN >>>")
-set(END_MARKER "# <<< TEX END <<<")
+set(BEGIN_MARKER "# >>> SFM BEGIN >>>")
+set(END_MARKER "# <<< SFM END <<<")
 
 if(NOT EXISTS "${BASHRC}")
     return()
@@ -24,4 +24,4 @@ string(REGEX REPLACE "\n\n$" "\n" BEFORE "${BEFORE}")
 string(REGEX REPLACE "^\n" "" AFTER "${AFTER}")
 
 file(WRITE "${BASHRC}" "${BEFORE}${AFTER}")
-message(STATUS "TEX block removed from ${BASHRC}")
+message(STATUS "SFM block removed from ${BASHRC}")
