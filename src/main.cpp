@@ -5,6 +5,10 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <vector>
+#include <algorithm>
+
+namespace fs = std::filesystem;
 
 std::string footer_text[] = {
     "←: Parent directory  →: Into this directory  Esc: Cancel moving  Q: Enter cd"
@@ -14,6 +18,17 @@ int footer_text_size[] = {
     76
 };
 
+void getFoldersAndFiles(const fs::path& p, std::vector<std::string>& ls_folders, std::vector<std::string>& ls_files) {
+    ls_folders.clear();
+    ls_files.clear();
+    for (const auto& entry : fs::directory_iterator(p)) {
+        if (entry.is_directory()) ls_folders.push_back(entry.path().filename().string());
+        else ls_files.push_back(entry.path().filename().string());
+    }
+    std::sort(ls_folders.begin(), ls_folders.end());
+    std::sort(ls_files.begin(), ls_files.end());
+}
+
 int main() {
     if (tb_init() != TB_OK) {
         return 1;
@@ -22,12 +37,16 @@ int main() {
     const int width = tb_width();
     const int height = tb_height();
 
-    std::filesystem::path pre_path = std::filesystem::current_path();
-    std::filesystem::path current_path = pre_path;
+    fs::path pre_path = fs::current_path();
+    fs::path current_path = pre_path;
 
     bool is_quit = false;
 
     bool running = true;
+
+    std::vector<std::string> ls_files = {};
+    std::vector<std::string> ls_folders = {};
+    int selected_index = 0;
 
     while (running) {
         /*
@@ -65,6 +84,7 @@ int main() {
          * Keyboard Input
         */
         if (event.type == TB_EVENT_KEY) {
+            // Quiting
             if (event.key == TB_KEY_ESC) {
                 is_quit = false;
                 running = false;
@@ -72,6 +92,38 @@ int main() {
             if (event.ch == 'q') {
                 is_quit = true;
                 running = false;
+            }
+
+            // Dir moving
+            if (event.key == TB_KEY_ARROW_LEFT) {
+                if (current_path != "/") {
+                    std::string folder_name = current_path.filename().string();
+                    current_path = current_path.parent_path();
+                    getFoldersAndFiles(current_path, ls_folders, ls_files);
+                    auto it = std::find(ls_folders.begin(), ls_folders.end(), folder_name);
+                    if (it != ls_folders.end()) {
+                        selected_index = static_cast<int>(std::distance(ls_folders.begin(), it));
+                    } else {
+                        selected_index = 0;
+                    }
+                }
+            }
+            if (event.key == TB_KEY_ARROW_RIGHT) {
+                if (selected_index < ls_folders.size()) {
+                    current_path = current_path.string() + ls_folders[selected_index];
+                    selected_index = 0;
+                    getFoldersAndFiles(current_path, ls_folders, ls_files);
+                }
+            }
+            
+            // Selecting
+            if (event.key == TB_KEY_ARROW_UP) {
+                if (selected_index == 0) selected_index = ls_files.size() + ls_folders.size() == 0 ? 0 : ls_files.size() + ls_folders.size() - 1;
+                else selected_index--;
+            }
+            if (event.key == TB_KEY_ARROW_DOWN) {
+                if (selected_index == ls_files.size() + ls_folders.size() - 1) selected_index = 0;
+                else if (ls_files.size() + ls_folders.size() != 0) selected_index++;
             }
         }
     }
