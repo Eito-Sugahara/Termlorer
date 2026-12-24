@@ -1,6 +1,6 @@
 set(BASHRC "$ENV{HOME}/.bashrc")
-set(BEGIN_MARKER "# >>> SFM BEGIN >>>")
-set(END_MARKER "# <<< SFM END <<<")
+set(BEGIN_MARKER "# >>> TMLR BEGIN >>>")
+set(END_MARKER "# <<< TMLR END <<<")
 
 if(NOT EXISTS "${BASHRC}")
     return()
@@ -24,4 +24,4 @@ string(REGEX REPLACE "\n\n$" "\n" BEFORE "${BEFORE}")
 string(REGEX REPLACE "^\n" "" AFTER "${AFTER}")
 
 file(WRITE "${BASHRC}" "${BEFORE}${AFTER}")
-message(STATUS "SFM block removed from ${BASHRC}")
+message(STATUS "TMLR block removed from ${BASHRC}")
