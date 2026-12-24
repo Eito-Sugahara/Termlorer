@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(tex LANGUAGES CXX)
+project(termlorer LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,19 +17,20 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(termbox2)
 
 # 上流が termbox2 ターゲットを定義しても衝突しない名前にする
-add_library(tex_termbox2 INTERFACE)
-target_include_directories(tex_termbox2 INTERFACE ${termbox2_SOURCE_DIR})
-target_compile_definitions(tex_termbox2 INTERFACE _DEFAULT_SOURCE _XOPEN_SOURCE=700)
+add_library(termlorer_termbox2 INTERFACE)
+target_include_directories(termlorer_termbox2 INTERFACE ${termbox2_SOURCE_DIR})
+target_compile_definitions(termlorer_termbox2 INTERFACE _DEFAULT_SOURCE _XOPEN_SOURCE=700)
 
-add_executable(tex
+add_executable(termlorer
     src/main.cpp
 )
-target_link_libraries(tex PRIVATE tex_termbox2)
+target_link_libraries(termlorer PRIVATE termlorer_termbox2)
 
-install(TARGETS tex RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS termlorer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-# Register sfm function in .bashrc
-install(CODE "set(TEX_BINDIR \"${CMAKE_INSTALL_BINDIR}\")")
+# Register tmlr function in .bashrc
+install(CODE "set(TMLR_BINDIR \"${CMAKE_INSTALL_BINDIR}\")")
+install(CODE "set(TMLR_EXE_NAME \"$<TARGET_FILE_NAME:termlorer>\")")
 install(SCRIPT "${PROJECT_SOURCE_DIR}/cmake/install_bashrc.cmake")
 
 # Uninstall target

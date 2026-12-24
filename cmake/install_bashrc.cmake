@@ -5,7 +5,7 @@ set(BEGIN_MARKER "# >>> TMLR BEGIN >>>")
 set(END_MARKER "# <<< TMLR END <<<")
 
 # --prefix を反映した実行ファイルの絶対パス
-get_filename_component(TMLR_EXE "${CMAKE_INSTALL_PREFIX}/${TMLR_BINDIR}/termlorer" ABSOLUTE)
+get_filename_component(TMLR_EXE "${CMAKE_INSTALL_PREFIX}/${TMLR_BINDIR}/${TMLR_EXE_NAME}" ABSOLUTE)
 
 set(TMLR_TEMPLATE [=[
 tmlr() {
