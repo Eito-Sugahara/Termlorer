@@ -62,6 +62,8 @@ int main() {
     std::vector<std::string> ls_folders = {};
     int selected_index = 0;
 
+    getFoldersAndFiles(current_path, ls_folders, ls_files);
+
     while (running) {
         const int width = tb_width();
         const int height = tb_height();
@@ -82,6 +84,29 @@ int main() {
         // Path bar
         int path_size = static_cast<int>(getStringCount(current_path.string()));
         tb_print((width - path_size) / 2, 1, TB_DEFAULT | TB_REVERSE, TB_DEFAULT, current_path.string().c_str());
+
+        // Preview
+        int y = 2;
+        for (int i = 0; i < ls_folders.size(); i++) {
+            if (selected_index < ls_folders.size() && selected_index == i) {
+                tb_print(5, y, TB_GREEN | TB_REVERSE, TB_DEFAULT, "Folder: ");
+                tb_print(13, y, TB_DEFAULT | TB_REVERSE, TB_DEFAULT, ls_folders[i].c_str());
+            } else {
+                tb_print(5, y, TB_GREEN, TB_DEFAULT, "Folder: ");
+                tb_print(13, y, TB_DEFAULT, TB_DEFAULT, ls_folders[i].c_str());
+            }
+            y++;
+        }
+        for (int i = 0; i < ls_files.size(); i++) {
+            if (selected_index >= ls_folders.size() && selected_index == i + ls_folders.size()) {
+                tb_print(5, y, TB_BLUE | TB_REVERSE, TB_DEFAULT, "File: ");
+                tb_print(13, y, TB_DEFAULT | TB_REVERSE, TB_DEFAULT, ls_files[i].c_str());
+            } else {
+                tb_print(5, y, TB_BLUE, TB_DEFAULT, "File: ");
+                tb_print(13, y, TB_DEFAULT, TB_DEFAULT, ls_files[i].c_str());
+            }
+            y++;
+        }
 
         // Footer
         int footer_size = footer_text_size[0];
@@ -130,7 +155,7 @@ int main() {
             }
             if (event.key == TB_KEY_ARROW_RIGHT) {
                 if (selected_index < ls_folders.size()) {
-                    current_path = current_path.string() + ls_folders[selected_index];
+                    current_path = current_path.string() + "/" + ls_folders[selected_index];
                     selected_index = 0;
                     getFoldersAndFiles(current_path, ls_folders, ls_files);
                 }
