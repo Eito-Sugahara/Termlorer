@@ -29,13 +29,27 @@ void getFoldersAndFiles(const fs::path& p, std::vector<std::string>& ls_folders,
     std::sort(ls_files.begin(), ls_files.end());
 }
 
+size_t getStringCount(const std::string& s) {
+    size_t count = 0;
+    for (size_t i = 0; i < s.size();) {
+        unsigned char c = s[i];
+
+        size_t length = 1;
+
+        if ((c & 0xE0) == 0xC0) length = 2;
+        else if ((c & 0xF0) == 0xE0) length = 3;
+        else if ((c & 0xF8) == 0xF0) length = 4;
+
+        i += length;
+        ++count;
+    }
+    return count;
+}
+
 int main() {
     if (tb_init() != TB_OK) {
         return 1;
     }
-
-    const int width = tb_width();
-    const int height = tb_height();
 
     fs::path pre_path = fs::current_path();
     fs::path current_path = pre_path;
@@ -49,6 +63,8 @@ int main() {
     int selected_index = 0;
 
     while (running) {
+        const int width = tb_width();
+        const int height = tb_height();
         /*
          * Drawing
         */
@@ -62,6 +78,10 @@ int main() {
         tb_print((width - 9) / 2, 0, TB_DEFAULT | TB_REVERSE, TB_DEFAULT, "Termlorer");
         for (int x = (width - 9) / 2 + 9; x < width; x++)
             tb_set_cell(x, 0, ' ', TB_DEFAULT | TB_REVERSE, TB_DEFAULT);
+        
+        // Path bar
+        int path_size = static_cast<int>(getStringCount(current_path.string()));
+        tb_print((width - path_size) / 2, 1, TB_DEFAULT | TB_REVERSE, TB_DEFAULT, current_path.string().c_str());
 
         // Footer
         int footer_size = footer_text_size[0];
