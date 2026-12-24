@@ -1,4 +1,4 @@
-set(BASHRC "$ENV{HOME}/.bashrc")
+include("${CMAKE_CURRENT_LIST_DIR}/target_user.cmake")
 set(BEGIN_MARKER "# >>> TMLR BEGIN >>>")
 set(END_MARKER "# <<< TMLR END <<<")
 
